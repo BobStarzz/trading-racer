@@ -368,6 +368,18 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #bPhoneFab{display:none}
 body.small-screen:not(.lay-phone) #bPhoneFab{display:flex;position:fixed;right:16px;left:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 70px);z-index:9999;align-items:center;gap:8px;
   font:800 18px/1 "Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.5px;color:#fff;background:#3a7bff;border:2px solid #9dbcff;border-radius:30px;padding:16px 28px;box-shadow:0 8px 28px rgba(0,0,0,.6);cursor:pointer;touch-action:manipulation;zoom:1}
+
+/* desktop-view switch moves to the trade bar (bottom, right thumb); CAM + sound go to the left, above the joystick */
+#bDeskBar{display:none}
+.lay-phone #mTabs #bDesk{display:none}
+.lay-phone #bDeskBar{display:flex;order:6;align-items:center;justify-content:center;width:44px;height:38px;margin-left:auto;font-size:18px;background:#1b1f29;color:#fff;border:1.5px solid #3a4256;border-radius:10px;cursor:pointer;touch-action:manipulation;padding:0}
+.lay-phone #raceCtl #rCam{right:auto;left:10px;bottom:108px}
+.lay-phone #raceCtl #rSnd{right:auto;left:64px;bottom:108px}
+@media (orientation:landscape){
+  .lay-phone #mTabs #bDesk{display:none}
+  .lay-phone #bDeskBar{order:7;margin-left:6px;flex:0 0 auto}
+  .lay-phone #raceCtl #rCam{left:108px;bottom:10px}.lay-phone #raceCtl #rSnd{left:162px;bottom:10px}
+}
 </style></head>
 <body>
 <canvas id="game"></canvas>
@@ -4094,6 +4106,7 @@ addEventListener('resize', () => {
   const vb = document.createElement('button'); vb.id = 'bView'; vb.textContent = '📱 PHONE VIEW'; vb.title = 'Phone layout with Race / Data / Chart tabs';
   $('raceTitle').after(vb);
   const fab = document.createElement('button'); fab.id = 'bPhoneFab'; fab.textContent = '📱 PHONE VIEW'; B.appendChild(fab); fab.onclick = () => choose('phone');
+  const db = document.createElement('button'); db.id = 'bDeskBar'; db.textContent = '🖥'; db.title = 'Desktop layout'; db.setAttribute('aria-label', 'Desktop layout'); $('blk-bar').appendChild(db); db.onclick = () => choose('desktop');
   const small = () => B.classList.toggle('small-screen', touch || Math.min(innerWidth, innerHeight) < 700);
   small(); addEventListener('resize', small);
   const kick = () => requestAnimationFrame(() => { dispatchEvent(new Event('resize')); setTimeout(() => dispatchEvent(new Event('resize')), 120); });
