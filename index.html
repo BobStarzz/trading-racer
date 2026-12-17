@@ -361,6 +361,13 @@ body.lay-phone{zoom:1!important;height:100dvh}
 .lay-phone #raceCtl #rBoost small{font-size:8px;margin-top:2px}
 .lay-phone #raceCtl #rCam{right:10px;bottom:62px;font-size:11px}
 .lay-phone #raceCtl #rSnd{right:64px;bottom:62px;font-size:15px}
+
+/* iPhone must not inflate text in the shrunk desktop view */
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* big always-visible way back to the phone layout while in desktop view on a small screen */
+#bPhoneFab{display:none}
+body.small-screen:not(.lay-phone) #bPhoneFab{display:flex;position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;align-items:center;gap:8px;
+  font:800 18px/1 "Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.5px;color:#fff;background:#3a7bff;border:2px solid #9dbcff;border-radius:30px;padding:16px 28px;box-shadow:0 8px 28px rgba(0,0,0,.6);cursor:pointer;touch-action:manipulation;zoom:1}
 </style></head>
 <body>
 <canvas id="game"></canvas>
@@ -4086,6 +4093,9 @@ addEventListener('resize', () => {
   st.insertBefore(nav, st.firstChild);
   const vb = document.createElement('button'); vb.id = 'bView'; vb.textContent = '📱 PHONE VIEW'; vb.title = 'Phone layout with Race / Data / Chart tabs';
   $('raceTitle').after(vb);
+  const fab = document.createElement('button'); fab.id = 'bPhoneFab'; fab.textContent = '📱 PHONE VIEW'; B.appendChild(fab); fab.onclick = () => choose('phone');
+  const small = () => B.classList.toggle('small-screen', touch || Math.min(innerWidth, innerHeight) < 700);
+  small(); addEventListener('resize', small);
   const kick = () => requestAnimationFrame(() => { dispatchEvent(new Event('resize')); setTimeout(() => dispatchEvent(new Event('resize')), 120); });
   let tab = 'race';
   const setTab = t => { tab = t; B.classList.remove('tab-race', 'tab-data', 'tab-chart'); B.classList.add('tab-' + t);
