@@ -333,6 +333,17 @@ table.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #tvw .dtools button{ flex:0 0 24px; width:24px; padding:0; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; }
 #tvw .dtools button.on{ background:#2b3a55; border-color:#4a6491; }
 #tvw .dtools button.arm{ background:#ef5350; border-color:#ef5350; color:#fff; }
+#tvw .dpanel{ position:absolute; top:22px; left:6px; z-index:6; width:150px; background:rgba(17,23,34,.96); border:1px solid #4a6491; border-radius:6px; padding:5px 6px; font-size:10px; color:var(--text); box-shadow:0 6px 18px rgba(0,0,0,.5); }
+#tvw .dpanel[hidden]{ display:none; }
+#tvw .dpanel .dp-h{ display:flex; align-items:center; gap:4px; margin-bottom:4px; }
+#tvw .dpanel .dp-h b{ flex:1; font-size:11px; }
+#tvw .dpanel .dp-h button{ padding:1px 4px; font-size:10px; }
+#tvw .dpanel label{ display:flex; align-items:center; justify-content:space-between; gap:4px; margin:3px 0; color:var(--muted); }
+#tvw .dpanel input{ width:78px; background:#0b0f17; color:var(--text); border:1px solid #2a3446; border-radius:4px; padding:2px 4px; font:inherit; font-size:10px; }
+#tvw .dpanel .dp-i{ color:var(--text); font-weight:700; margin-top:3px; }
+#tvw .dpanel .dp-c{ display:flex; gap:4px; margin-top:5px; }
+#tvw .dpanel .dp-c button{ width:14px; height:14px; padding:0; border-radius:3px; border:1px solid #2a3446; }
+#tvw .dpanel .dp-c button.on{ outline:2px solid #fff; }
 #tvw .dtools hr{ border:0; border-top:1px solid #2a3446; margin:2px 3px; flex:0 0 auto; }
 #tvw .tags{ position:absolute; inset:0; pointer-events:none; z-index:3; overflow:hidden; }
 #tvw .tag{ pointer-events:auto; display:flex; align-items:center; gap:4px; }
@@ -677,13 +688,20 @@ table.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     window.dispatchEvent(new CustomEvent('trade-level-close', { detail:{ id } }));
   }
 
+  // Pointer position in the chart's own pixels. The game screen is CSS-scaled to fit the window,
+  // so screen pixels must be divided by that scale before asking the chart for prices / times.
+  function loc(e) {
+    const r = el.getBoundingClientRect(), sx = r.width / (el.offsetWidth || 1) || 1, sy = r.height / (el.offsetHeight || 1) || 1;
+    return { x: (e.clientX - r.left) / sx, y: (e.clientY - r.top) / sy };
+  }
+
   // ---------- Drag TP / SL / limit lines ----------
   // Grab a line (or its tag) and move it. While moving: 'trade-level-preview' {id, price}.
   // On release: 'trade-level-drag' {id, price}. The game's trade bar checks it and answers with a fresh 'trade-levels'.
   let drag = null;
   function levelAt(e) {
     if (!trade) return -1;
-    const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const { x, y } = loc(e);
     if (x > el.clientWidth - chart.priceScale('right').width()) return -1;   // not on the price scale
     let best = -1, bestD = 7;
     trade.tagDefs.forEach((def, i) => {
@@ -707,7 +725,7 @@ table.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   }, true);
   el.addEventListener('pointermove', e => {
     if (!drag) { el.style.cursor = levelAt(e) >= 0 ? 'ns-resize' : ''; return; }
-    const r = el.getBoundingClientRect(), price = series.coordinateToPrice(e.clientY - r.top);
+    const price = series.coordinateToPrice(loc(e).y);
     if (price === null || !trade) return;
     const def = trade.tagDefs[drag.i];
     def.price = price; trade.lines[def.line].applyOptions({ price });
@@ -810,7 +828,7 @@ table.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   const FIBS = [[0,'#8a93a6'],[0.236,'#ef5350'],[0.382,'#f5b942'],[0.5,'#26a69a'],[0.618,'#2196f3'],[0.786,'#ab47bc'],[1,'#8a93a6']];
   let drawings = [], dTool = 'cursor', dSel = -1, dPending = null, dDrag = null, dHover = null;
   const dKey = () => 'tr-draw-' + SYMBOL;
-  function dLoad() { try { drawings = JSON.parse(localStorage.getItem(dKey()) || '[]'); } catch (e) { drawings = []; } dSel = -1; }
+  function dLoad() { try { drawings = JSON.parse(localStorage.getItem(dKey()) || '[]'); } catch (e) { drawings = []; } dSel = -1; if (typeof showPanel === 'function') showPanel(); }
   function dSave() { try { localStorage.setItem(dKey(), JSON.stringify(drawings)); } catch (e) {} }
   function t0() { const d = series.data(); return d.length ? d[0].time : null; }
   function tToX(t) { const a = t0(); if (a === null) return null; return chart.timeScale().logicalToCoordinate((t - a) / TF_SEC[tf]); }
@@ -823,14 +841,14 @@ table.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   dTools.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.tool) setTool(dTool === b.dataset.tool && b.dataset.tool !== 'cursor' ? 'cursor' : b.dataset.tool);
-    else if (b.dataset.act === 'del') { if (dSel >= 0) { drawings.splice(dSel, 1); dSel = -1; dSave(); } }
+    else if (b.dataset.act === 'del') { if (dSel >= 0) { drawings.splice(dSel, 1); dSel = -1; dSave(); showPanel(); } }
     else if (b.dataset.act === 'clear') {
-      if (b.classList.contains('arm')) { drawings = []; dSel = -1; dSave(); b.classList.remove('arm'); b.title = 'Remove all drawings'; }
+      if (b.classList.contains('arm')) { drawings = []; dSel = -1; dSave(); showPanel(); b.classList.remove('arm'); b.title = 'Remove all drawings'; }
       else { b.classList.add('arm'); b.title = 'Click again to remove all drawings'; setTimeout(() => b.classList.remove('arm'), 2500); }
     }
   });
   window.addEventListener('keydown', e => {
-    if ((e.key === 'Delete' || e.key === 'Backspace') && dSel >= 0 && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { drawings.splice(dSel, 1); dSel = -1; dSave(); }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && dSel >= 0 && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { drawings.splice(dSel, 1); dSel = -1; dSave(); showPanel(); }
     if (e.key === 'Escape') { dPending = null; setTool('cursor'); }
   });
   window.addEventListener('symbol-change', () => setTimeout(dLoad, 0));
@@ -865,12 +883,12 @@ table.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     return null;
   }
   function dPoint(e) {
-    const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const { x, y } = loc(e);
     return { x, y, t: xToT(x), price: yP(y) };
   }
-  const inPlot = e => { const r = el.getBoundingClientRect(); return e.clientX - r.left < el.clientWidth - chart.priceScale('right').width()
-                                                               && e.clientY - r.top < el.clientHeight - chart.timeScale().height(); };
-  const onUi = e => e.target && e.target.closest && e.target.closest('.tag, .tzbox, .status select');
+  const inPlot = e => { const { x, y } = loc(e); return x >= 0 && y >= 0 && x < el.clientWidth - chart.priceScale('right').width()
+                                                       && y < el.clientHeight - chart.timeScale().height(); };
+  const onUi = e => e.target && e.target.closest && e.target.closest('.tag, .tzbox, .status select, .dpanel');
   function dWants(e) {
     if (onUi(e) || !inPlot(e)) return false;
     if (dTool !== 'cursor') return true;
@@ -879,18 +897,18 @@ table.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   const dStop = e => { if (dWants(e)) { e.stopPropagation(); e.preventDefault(); } };
   el.addEventListener('mousedown', dStop, true);
   el.addEventListener('pointerdown', e => {
-    if (!dWants(e)) { if (dTool === 'cursor' && !onUi(e)) dSel = -1; return; }
+    if (!dWants(e)) { if (dTool === 'cursor' && !onUi(e) && inPlot(e)) { dSel = -1; showPanel(); } return; }
     e.stopPropagation(); e.preventDefault();
     const q = dPoint(e); if (q.t === null || q.price === null) return;
     if (dTool === 'cursor') {
-      const hit = dHit(q.x, q.y); dSel = hit.i;
+      const hit = dHit(q.x, q.y); dSel = hit.i; showPanel();
       dDrag = { ...hit, start: q, orig: JSON.parse(JSON.stringify(drawings[hit.i].p)) };
       chart.applyOptions({ handleScroll:false, handleScale:false }); el.setPointerCapture(e.pointerId); return;
     }
     const a = { t: q.t, price: q.price };
-    if (dTool === 'hline') { drawings.push(makeDrawing('hline', a)); dSel = drawings.length - 1; dSave(); setTool('cursor'); return; }
+    if (dTool === 'hline') { drawings.push(makeDrawing('hline', a)); dSel = drawings.length - 1; dSave(); setTool('cursor'); showPanel(); return; }
     if (!dPending) { dPending = { type: dTool, a, b: a }; return; }
-    drawings.push(makeDrawing(dPending.type, dPending.a, a)); dSel = drawings.length - 1; dSave(); setTool('cursor');
+    drawings.push(makeDrawing(dPending.type, dPending.a, a)); dSel = drawings.length - 1; dSave(); setTool('cursor'); showPanel();
   }, true);
   el.addEventListener('pointermove', e => {
     const q = dPoint(e);
@@ -907,7 +925,7 @@ table.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     if (!dDrag && !drag) el.style.cursor = dTool !== 'cursor' && inPlot(e) ? 'crosshair' : (inPlot(e) && dHit(q.x, q.y) ? 'move' : el.style.cursor);
   }, true);
   function dEnd(e) {
-    if (!dDrag) return; dDrag = null; dSave();
+    if (!dDrag) return; dDrag = null; dSave(); showPanel();
     chart.applyOptions({ handleScroll:true, handleScale:true });
     try { el.releasePointerCapture(e.pointerId); } catch (_) {}
   }
@@ -927,11 +945,12 @@ table.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
       const P = pts(d), sel = i === dSel || i === drawings.length && dPending; if (P.some(q => q.y === null)) return;
       dctx.font = '600 9px system-ui,sans-serif'; dctx.lineWidth = sel ? 2 : 1.4;
       if (d.type === 'hline') {
-        dctx.strokeStyle = '#2196f3'; dctx.beginPath(); dctx.moveTo(0, P[0].y); dctx.lineTo(plotW, P[0].y); dctx.stroke();
-        dctx.fillStyle = '#2196f3'; dctx.textAlign = 'right'; dctx.fillText(fmtP(d.p[0].price), plotW - 4, P[0].y - 3);
+        dctx.strokeStyle = d.color || '#2196f3'; dctx.beginPath(); dctx.moveTo(0, P[0].y); dctx.lineTo(plotW, P[0].y); dctx.stroke();
+        dctx.fillStyle = d.color || '#2196f3'; dctx.textAlign = 'right'; dctx.fillText(fmtP(d.p[0].price), plotW - 4, P[0].y - 3);
       } else if (d.type === 'trend') {
         if (P[0].x === null || P[1].x === null) return;
-        dctx.strokeStyle = '#f5b942'; dctx.beginPath(); dctx.moveTo(P[0].x, P[0].y); dctx.lineTo(P[1].x, P[1].y); dctx.stroke();
+        dctx.strokeStyle = d.color || '#f5b942'; dctx.beginPath(); dctx.moveTo(P[0].x, P[0].y); dctx.lineTo(P[1].x, P[1].y); dctx.stroke();
+        if (sel) { dctx.fillStyle = d.color || '#f5b942'; dctx.textAlign = 'left'; const ch = (d.p[1].price - d.p[0].price) / d.p[0].price * 100; dctx.fillText(`${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%`, P[1].x + 6, P[1].y + 3); }
       } else if (d.type === 'fib') {
         if (P[0].x === null || P[1].x === null) return;
         const x0 = Math.min(P[0].x, P[1].x), hi = d.p[0].price, lo = d.p[1].price;
@@ -961,6 +980,52 @@ table.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     dctx.restore();
   }
   requestAnimationFrame(drawAll);
+
+  // ---------- Settings panel for the selected drawing (like TradingView's floating toolbar) ----------
+  const dpanel = document.createElement('div'); dpanel.className = 'dpanel'; dpanel.hidden = true; el.appendChild(dpanel);
+  const NAMES = { trend:'Trend line', hline:'Horizontal line', fib:'Fib retracement', long:'Long position', short:'Short position' };
+  const COLORS = ['#f5b942', '#2196f3', '#26a69a', '#ef5350', '#ab47bc', '#ffffff'];
+  const r2 = v => +(+v).toFixed(precision ?? 2);
+  function row(label, key, val, step) {
+    return `<label><span>${label}</span><input type="number" data-k="${key}" value="${val}" step="${step || 'any'}"></label>`;
+  }
+  function showPanel() {
+    const d = drawings[dSel];
+    if (!d) { dpanel.hidden = true; return; }
+    let h = `<div class="dp-h"><b>${NAMES[d.type]}</b><button data-a="del" title="Delete">🗑</button><button data-a="x" title="Close">✕</button></div>`;
+    if (d.type === 'hline') h += row('Price', 'p0', r2(d.p[0].price));
+    else if (d.type === 'trend') { const ch = (d.p[1].price - d.p[0].price) / d.p[0].price * 100;
+      h += row('Start', 'p0', r2(d.p[0].price)) + row('End', 'p1', r2(d.p[1].price)) + `<div class="dp-i">Change ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%</div>`; }
+    else if (d.type === 'fib') h += row('Level 1', 'p0', r2(d.p[0].price)) + row('Level 0', 'p1', r2(d.p[1].price));
+    else {
+      const e0 = d.p[0].price, tp = d.p[1].price, sl = d.p[2].price, tpP = (tp - e0) / e0 * 100, slP = (sl - e0) / e0 * 100;
+      h += row('Entry', 'p0', r2(e0)) + row('Take profit', 'p1', r2(tp)) + row('TP %', 'tpp', tpP.toFixed(2), 0.05)
+         + row('Stop loss', 'p2', r2(sl)) + row('SL %', 'slp', slP.toFixed(2), 0.05)
+         + `<div class="dp-i">R:R ${(Math.abs(slP) ? Math.abs(tpP / slP) : 0).toFixed(2)}</div>`;
+    }
+    if (d.type !== 'long' && d.type !== 'short' && d.type !== 'fib')
+      h += `<div class="dp-c">${COLORS.map(c => `<button data-c="${c}" style="background:${c}" class="${(d.color || '') === c ? 'on' : ''}"></button>`).join('')}</div>`;
+    dpanel.innerHTML = h; dpanel.hidden = false;
+  }
+  dpanel.addEventListener('pointerdown', e => e.stopPropagation());
+  dpanel.addEventListener('mousedown', e => e.stopPropagation());
+  dpanel.addEventListener('wheel', e => e.stopPropagation());
+  dpanel.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = drawings[dSel]; if (!d) return;
+    if (b.dataset.a === 'del') { drawings.splice(dSel, 1); dSel = -1; dSave(); }
+    else if (b.dataset.a === 'x') dSel = -1;
+    else if (b.dataset.c) { d.color = b.dataset.c; dSave(); }
+    showPanel();
+  });
+  dpanel.addEventListener('change', e => {
+    const k = e.target.dataset.k, v = parseFloat(e.target.value), d = drawings[dSel]; if (!k || !d || !isFinite(v)) return;
+    if (k[0] === 'p') d.p[+k[1]].price = v;
+    else if (k === 'tpp') d.p[1].price = d.p[0].price * (1 + v / 100);
+    else if (k === 'slp') d.p[2].price = d.p[0].price * (1 + v / 100);
+    if (k === 'p0' && (d.type === 'long' || d.type === 'short')) {}   // moving entry keeps TP / SL prices
+    dSave(); showPanel();
+  });
+  dpanel.addEventListener('keydown', e => e.stopPropagation());   // typing doesn't delete the drawing
   dLoad();
 
   document.getElementById('goLong').onclick = () => openTrade('long');
