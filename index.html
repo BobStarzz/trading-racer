@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="build" content="20261217-123341"><meta name="theme-color" content="#07090e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trading Racer">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="build" content="20261217-124314"><meta name="theme-color" content="#07090e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trading Racer">
 <title>Trading Racer – screen frame</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#07090e;color:#fff;font-family:"Segoe UI",Roboto,Arial,sans-serif}
@@ -1505,13 +1505,14 @@ body.small-screen:not(.lay-phone) #bPhoneFab{display:flex;position:fixed;right:1
 
   function fmt(p) { const d = decimals(STEPS[stepIdx]); return p.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
 
+  const minUsd = () => (W < 520 ? 8000 : BUBBLE_MIN_USD) * scale();
   function draw() {
     requestAnimationFrame(draw);
     ctx.fillStyle = '#06080d'; ctx.fillRect(0, 0, W, H);
     if (!cols.length || !STEPS) return;
     const last = cols[cols.length - 1];
     const plotL = AXIS_W, plotR = W - DEPTH_W, plotW = plotR - plotL;
-    const colW = plotW / Math.min(COLS, Math.max(120, Math.floor(plotW / 1.5)));
+    const NARROW = W < 520, colW = plotW / (NARROW ? COLS : Math.min(COLS, Math.max(120, Math.floor(plotW / 1.5))));
     const nCols = Math.floor(plotW / colW);
     const start = Math.max(0, cols.length - nCols);
 
@@ -1519,7 +1520,7 @@ body.small-screen:not(.lay-phone) #bPhoneFab{display:flex;position:fixed;right:1
     const now = Date.now(), tSpan = nCols * COL_MS;
     let lo = Infinity, hi = -Infinity;
     for (let i = start; i < cols.length; i++) { if (cols[i].bb < lo) lo = cols[i].bb; if (cols[i].ba > hi) hi = cols[i].ba; }
-    for (const t of trades) if (now - t.t <= tSpan && usd(t.qty, t.price) >= BUBBLE_MIN_USD * scale()) { if (t.price < lo) lo = t.price; if (t.price > hi) hi = t.price; }
+    for (const t of trades) if (now - t.t <= tSpan && usd(t.qty, t.price) >= minUsd()) { if (t.price < lo) lo = t.price; if (t.price > hi) hi = t.price; }
     const minSpan = last.mid * 0.0006;                  // don't zoom in further than ±0.03%
     if (hi - lo < minSpan) { const c = (hi + lo) / 2; lo = c - minSpan / 2; hi = c + minSpan / 2; }
     const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
@@ -1546,10 +1547,10 @@ body.small-screen:not(.lay-phone) #bPhoneFab{display:flex;position:fixed;right:1
 
     // Trade bubbles: green = aggressive buyers, red = aggressive sellers. Area ~ size.
     for (const t of trades) {
-      const tUsd = usd(t.qty, t.price); if (tUsd < BUBBLE_MIN_USD * scale()) continue;
+      const tUsd = usd(t.qty, t.price); if (tUsd < minUsd()) continue;
       const age = now - t.t; if (age > tSpan) continue;
       const x = plotR - age / COL_MS * colW, y = yOf(t.price);
-      const r = Math.min(24, 2.5 + 16 * Math.sqrt(tUsd / (BIG_TRADE_USD * 4 * scale())));   // area grows with $ size: ~5px small, ~10px big trade, up to 24px
+      const r = Math.min(24, (W < 520 ? 3.5 : 2.5) + 16 * Math.sqrt(tUsd / (BIG_TRADE_USD * 4 * scale())));   // area grows with $ size: ~5px small, ~10px big trade, up to 24px
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fillStyle = t.buy ? 'rgba(38,166,154,.55)' : 'rgba(239,83,80,.55)'; ctx.fill();
       ctx.strokeStyle = t.buy ? '#7fe0d6' : '#ff9e9c'; ctx.lineWidth = 1; ctx.stroke();
@@ -4110,7 +4111,7 @@ addEventListener('resize', () => {
   [...$('blk-bar').children].forEach(el => { if (el.style.flex === '1' || el.style.flex === '1 1 0%') el.classList.add('spacer'); });
   // tab bar
   const nav = document.createElement('nav'); nav.id = 'mTabs';
-  nav.innerHTML = '<button data-t="race">🏁 RACE</button><button data-t="data">🔥 DATA</button><button data-t="chart">📈 CHART</button><button id="bDesk" title="Desktop layout">🖥</button>';
+  nav.innerHTML = '<button data-t="race">🏁 RACE</button><button data-t="chart">📈 CHART</button><button data-t="data">🔥 DATA</button><button id="bDesk" title="Desktop layout">🖥</button>';
   st.insertBefore(nav, st.firstChild);
   const vb = document.createElement('button'); vb.id = 'bView'; vb.textContent = '📱 PHONE VIEW'; vb.title = 'Phone layout with Race / Data / Chart tabs';
   $('raceTitle').after(vb);
