@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#07090e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Trading Racer">
 <title>Trading Racer – screen frame</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#07090e;color:#fff;font-family:"Segoe UI",Roboto,Arial,sans-serif}
@@ -275,6 +275,84 @@ body.mp-in #tl{top:40px!important}
 #mpCount b{font:900 italic 150px/1 "Segoe UI",Roboto,Arial,sans-serif;color:#ffcc33;text-shadow:0 8px 40px rgba(0,0,0,.8)}#mpCount b.go{color:#3dffa2}
 #mpCount small{margin-top:12px;font:800 18px "Segoe UI",Roboto,Arial,sans-serif;background:rgba(10,12,18,.85);padding:6px 14px;border-radius:10px}
 body.mp-in #ticket #mMinus,body.mp-in #ticket #mPlus{display:none}body.mp-in #ticket #tkMargin{pointer-events:none;opacity:.6}
+</style><style>/* Phone layout (inlined by build_frame.py). Desktop is untouched: every rule is under body.lay-phone. */
+#mTabs,#bView{display:none}
+body.lay-phone{zoom:1!important;height:100dvh}
+.lay-phone #stage{width:100vw;height:100dvh;margin:0!important;display:flex;flex-direction:column;gap:6px;
+  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.lay-phone .blk{border-width:1.5px;border-radius:10px}
+.lay-phone .blk>header{padding:4px 8px;font-size:10px}
+.lay-phone #bGame{display:none}
+.lay-phone #blk-race,.lay-phone #col{flex:1;min-height:0}
+.lay-phone #col{gap:6px}
+/* tabs: Race / Data / Chart */
+.lay-phone #mTabs{display:flex;gap:6px;flex:0 0 auto}
+#mTabs button{flex:1;font:800 13px/1 "Segoe UI",Roboto,Arial,sans-serif;letter-spacing:1px;color:#9aa3b5;background:#0d1017;border:1.5px solid #2c3343;border-radius:10px;padding:11px 4px;cursor:pointer;touch-action:manipulation}
+#mTabs button.on{color:#fff;background:#1d3a7a;border-color:#3a7bff}
+#mTabs #bDesk{flex:0 0 44px;font-size:16px;padding:8px 0}
+.lay-phone.tab-race #col{display:none}
+.lay-phone.tab-data #blk-race,.lay-phone.tab-chart #blk-race{display:none}
+.lay-phone.tab-data #blk-chart{display:none}
+.lay-phone.tab-chart #blk-track,.lay-phone.tab-chart #blk-heat,.lay-phone.tab-chart #blk-sig{display:none}
+.lay-phone.tab-data #blk-track{flex:0 0 auto;min-height:122px}
+.lay-phone.tab-data #blk-heat{flex:1;min-height:160px}
+.lay-phone.tab-data #blk-sig{flex:0 0 auto;min-height:92px}
+/* chart tab: chart fills the screen */
+.lay-phone.tab-chart #blk-chart{flex:1;display:flex}
+.lay-phone #blk-chart #tvw{position:absolute;inset:0;display:flex;flex-direction:column}
+.lay-phone #blk-chart #tvw .tvpanel{flex:1;display:flex;flex-direction:column;min-height:0;height:100%}
+.lay-phone #blk-chart #tvw .chartrow{flex:1;height:auto!important;min-height:0}
+.lay-phone #blk-chart #tvw #price{font-size:20px}
+/* trade bar: row 1 LONG / SHORT / live P&L / CLOSE, row 2 AUTO-MANUAL + mark. Entry, levels, size live in the ticket and on the chart */
+.lay-phone #blk-bar{flex:0 0 auto;flex-wrap:wrap;gap:6px 8px;padding:6px 8px;justify-content:flex-start}
+.lay-phone #blk-bar .sep,.lay-phone #blk-bar .spacer{display:none}
+.lay-phone #blk-bar .btn{font-size:15px;padding:9px 12px;order:1}
+.lay-phone #blk-bar .grp.g-pnl{order:2;margin-left:auto;align-items:flex-end}.lay-phone #blk-bar #bClose{order:3;padding:9px 10px}
+.lay-phone #blk-bar .grp.g-drive{order:4;flex:1 1 55%;flex-direction:row;align-items:center}
+.lay-phone #blk-bar .grp.g-mark{order:5;flex-direction:row;align-items:baseline;gap:6px}
+.lay-phone #blk-bar .g-drive .lbl{display:none}
+.lay-phone #blk-bar .g-drive .tog{flex:1;font-size:12px;padding:3px}.lay-phone #blk-bar .g-drive .tog b{flex:1;text-align:center;padding:6px 8px}
+.lay-phone #blk-bar .lbl{font-size:9px}.lay-phone #blk-bar .val{font-size:14px}
+.lay-phone #blk-bar .pnlv{font-size:17px}
+.lay-phone #blk-bar .g-lev,.lay-phone #blk-bar .g-size,.lay-phone #blk-bar .g-entry,.lay-phone #blk-bar .g-lv{display:none}
+.lay-phone #blk-bar .g-pnl .lbl{display:none}
+/* order ticket as a full-width sheet */
+.lay-phone #ticket{position:fixed;left:6px;right:6px;top:max(8px,env(safe-area-inset-top));width:auto;bottom:auto;max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;font-size:14px}
+.lay-phone #ticket .row{flex-wrap:wrap}
+.lay-phone #ticket .lv{flex-wrap:wrap}
+.lay-phone #ticket .foot button{padding:12px 18px;font-size:15px}
+.lay-phone #ticket input{font-size:16px!important}   /* stops iPhone zooming into inputs */
+/* race controls a little smaller so the track stays visible */
+.lay-phone #rJoy{width:108px;height:108px}
+.lay-phone #raceCtl{right:8px;bottom:8px;gap:8px;max-width:240px}
+.lay-phone #raceCtl button{height:50px;min-width:54px;padding:0 10px;font-size:17px}
+.lay-phone #raceCtl .hint{display:none}
+.lay-phone #raceSpd{left:auto;right:8px;top:8px;bottom:auto;transform:scale(.72);transform-origin:top right;flex-direction:column;gap:0;align-items:flex-end}
+.lay-phone #tl{transform:scale(.62);transform-origin:top left;top:6px!important;left:6px!important}
+.lay-phone #raceToast{font-size:24px!important}
+/* phone held sideways: tabs become a strip on the left, trade bar stays one row */
+@media (orientation:landscape){
+  .lay-phone #stage{display:grid;grid-template-columns:64px 1fr;grid-template-rows:1fr auto;gap:6px}
+  .lay-phone #mTabs{grid-column:1;grid-row:1 / span 2;flex-direction:column}
+  .lay-phone #mTabs button{font-size:10px;letter-spacing:.5px;padding:4px 2px}
+  .lay-phone #mTabs #bDesk{flex:0 0 40px}
+  .lay-phone #blk-race,.lay-phone #col{grid-column:2;grid-row:1}
+  .lay-phone #blk-bar{grid-column:2;grid-row:2;flex-wrap:nowrap;overflow-x:auto}
+  .lay-phone #blk-bar .grp.g-drive{flex:0 0 auto;order:6}
+  .lay-phone #blk-bar .grp.g-pnl{margin-left:0}
+  .lay-phone.tab-data #col{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}
+  .lay-phone.tab-data #blk-heat{grid-column:2;grid-row:1 / span 2;min-height:0}
+  .lay-phone.tab-data #blk-track{grid-column:1;grid-row:1}.lay-phone.tab-data #blk-sig{grid-column:1;grid-row:2}
+  .lay-phone #raceCtl{max-width:320px;transform:scale(.8);transform-origin:bottom right}
+  .lay-phone #tl{transform:scale(.5)}
+  .lay-phone #raceSpd{transform:scale(.6)}
+  .lay-phone:not(.trade-on) #blk-bar .btn{flex:1 1 auto}
+}
+/* desktop on a touch screen: small button to go back to the phone layout */
+.touch #bView{display:inline-block;margin-left:8px;font:800 11px/1 inherit;padding:4px 8px;border-radius:6px;border:1px solid #3a7bff;background:rgba(58,123,255,.15);color:#9dbcff;cursor:pointer}
+.lay-phone #bView{display:none}
+.lay-phone:not(.trade-on) #blk-bar .grp.g-pnl{display:none}
+.lay-phone:not(.trade-on) #blk-bar .btn{flex:1 1 42%;text-align:center}
 </style></head>
 <body>
 <canvas id="game"></canvas>
@@ -3982,9 +4060,45 @@ addEventListener('resize', () => {
 })();
 (() => { // scale the 1600x900 stage to the window and centre it
   const st = document.getElementById('stage');
-  const fit = () => { const z = Math.min(innerWidth / 1600, innerHeight / 900); document.body.style.zoom = z;
+  const fit = () => { if (document.body.classList.contains('lay-phone')) { document.body.style.zoom = 1; st.style.marginLeft = st.style.marginTop = '0px'; return; } const z = Math.min(innerWidth / 1600, innerHeight / 900); document.body.style.zoom = z;
     st.style.marginLeft = Math.max(0, (innerWidth / z - 1600) / 2) + 'px'; st.style.marginTop = Math.max(0, (innerHeight / z - 900) / 2) + 'px'; };
   addEventListener('resize', fit); fit();
+})();
+</script>
+<script>(() => { // Phone layout: Race / Data / Chart tabs. Picked by screen size; ?view=phone|desktop or the buttons override it (remembered).
+  const $ = id => document.getElementById(id), B = document.body, st = $('stage');
+  const touch = matchMedia('(pointer:coarse)').matches; if (touch) B.classList.add('touch');
+  // tag trade-bar groups so the phone CSS can reorder them
+  const tag = (el, c) => { const g = el && el.closest('.grp'); if (g) g.classList.add(c); };
+  tag($('iLev'), 'g-lev'); tag($('vSize'), 'g-size'); tag($('vEntry'), 'g-entry'); tag($('vMark'), 'g-mark'); tag($('vLv'), 'g-lv'); tag($('vPnl'), 'g-pnl'); tag($('tog'), 'g-drive');
+  [...$('blk-bar').children].forEach(el => { if (el.style.flex === '1' || el.style.flex === '1 1 0%') el.classList.add('spacer'); });
+  // tab bar
+  const nav = document.createElement('nav'); nav.id = 'mTabs';
+  nav.innerHTML = '<button data-t="race">🏁 RACE</button><button data-t="data">🔥 DATA</button><button data-t="chart">📈 CHART</button><button id="bDesk" title="Desktop layout">🖥</button>';
+  st.insertBefore(nav, st.firstChild);
+  const vb = document.createElement('button'); vb.id = 'bView'; vb.textContent = '📱 PHONE VIEW'; vb.title = 'Phone layout with Race / Data / Chart tabs';
+  $('raceTitle').after(vb);
+  const kick = () => requestAnimationFrame(() => { dispatchEvent(new Event('resize')); setTimeout(() => dispatchEvent(new Event('resize')), 120); });
+  let tab = 'race';
+  const setTab = t => { tab = t; B.classList.remove('tab-race', 'tab-data', 'tab-chart'); B.classList.add('tab-' + t);
+    nav.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t)); kick(); };
+  nav.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t); });
+  const q = new URLSearchParams(location.search).get('view');
+  let pref = q === 'phone' || q === 'desktop' ? q : (localStorage.getItem('tr-view') || 'auto');
+  const auto = () => { const w = innerWidth, h = innerHeight; return Math.min(w, h) < 600 || (touch && h > w) || w < 700; };
+  const apply = () => {
+    const phone = pref === 'phone' || (pref === 'auto' && auto());
+    if (phone === B.classList.contains('lay-phone')) return;
+    if (phone && B.classList.contains('chart-mode')) $('bGame').click();   // phone has its own Chart tab
+    B.classList.toggle('lay-phone', phone); if (phone) setTab(tab); else kick();
+  };
+  const choose = p => { pref = p; try { localStorage.setItem('tr-view', p); } catch (e) {} apply(); };
+  $('bDesk').onclick = () => choose('desktop'); vb.onclick = () => choose('phone');
+  addEventListener('resize', apply); addEventListener('orientationchange', () => setTimeout(() => { apply(); kick(); }, 200));
+  // show entry / mark / levels only while a trade or order is open
+  const tr = () => B.classList.toggle('trade-on', !!((window.RT || {}).trade || (window.RT || {}).order));
+  ['trade-open', 'trade-fill', 'trade-close', 'trade-sl', 'trade-tp', 'trade-levels', 'symbol-change'].forEach(n => addEventListener(n, () => setTimeout(tr, 0)));
+  apply();
 })();
 </script>
 </body></html>
