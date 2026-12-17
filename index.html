@@ -219,6 +219,62 @@ table.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #raceCtl .hint{width:100%;text-align:right;font-size:11px;color:rgba(255,255,255,.65);text-shadow:0 1px 3px #000}
 
 #tvw{line-height:1.3!important}#tvw #chart{height:178px!important}
+</style><style>/* Multiplayer race mode (lobby, countdown, scrolling P&L row). Inlined by build_frame.py. */
+#bMp{margin-left:auto;border-color:#8fb4ff;background:rgba(80,130,255,.14);color:#b9cdff}
+#bMp.on{border-color:#ffcc33;background:rgba(255,204,51,.14);color:#ffd866}
+#bMp+#bGame{margin-left:8px}
+#mpPanel{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(4,6,10,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#mpPanel[hidden]{display:none}
+.mp-card{position:relative;width:440px;max-width:92%;background:#0d1017;border:2px solid #fff;border-radius:14px;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6);font-size:13px;color:#e8ecf3}
+.mp-card.wide{width:760px}
+.mp-card h2{margin:0 0 10px;font-size:18px;font-weight:900;letter-spacing:.5px}
+.mp-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#9aa3b5;font-size:20px;cursor:pointer;line-height:1}
+.mp-row{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}
+.mp-card button{font:800 12px "Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.6px;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:#1a1f2b;color:#fff;cursor:pointer}
+.mp-card button:disabled{opacity:.4;cursor:default}
+.mp-card button.go{background:#3a7bff;border-color:#9dbcff;font-size:13px;padding:9px 16px}
+.mp-card button.long{background:rgba(25,230,140,.15);border-color:#19e68c;color:#3dffa2}
+.mp-card button.short{background:rgba(255,59,78,.15);border-color:#ff3b4e;color:#ff8a96}
+.mp-card button.on{background:rgba(25,230,140,.22);border-color:#3dffa2;color:#3dffa2}
+.mp-card button.mp-sm{padding:2px 8px;font-size:14px}
+.mp-card input{font:600 13px "Segoe UI",Roboto,Arial,sans-serif;background:#05070b;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:7px 9px}
+.mp-f{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:700}.mp-f input{flex:1}
+.mp-link{flex:1;min-width:200px;color:#ffd866!important}
+.mp-or{opacity:.6}
+.mp-lbl{font-weight:700;color:#cfd6e3}
+.mp-note{margin:6px 0 0;color:#9aa3b5;font-size:12px}.mp-note.err{color:#ff8a96}.mp-note.test{color:#ffcc33}
+.mp-list{display:flex;flex-direction:column;gap:5px;margin:8px 0}
+.mp-p{display:grid;grid-template-columns:14px 150px 1fr auto auto;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;background:#141925;border:1px solid rgba(255,255,255,.08)}
+.mp-p.me{border-color:rgba(255,210,63,.6)}.mp-p.empty{opacity:.45;grid-template-columns:14px 1fr}
+.mp-p .dot{width:12px;height:12px;border-radius:50%;background:#2a3040}
+.mp-p .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-p .tr{font-size:12px;color:#cfd6e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp-p .tr i{color:#7f889a}
+.mp-p .rd{font-size:11px;font-weight:900;letter-spacing:.8px;color:#7f889a}.mp-p .rd.on{color:#3dffa2}
+b.long,em.long{color:#3dffa2}b.short,em.short{color:#ff6b7a}
+.mp-podium{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.mp-pr{display:grid;grid-template-columns:40px 160px 1fr 90px 110px;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:#141925;font-size:14px}
+.mp-pr:first-child{background:linear-gradient(90deg,rgba(255,204,51,.22),#141925);border:1px solid rgba(255,204,51,.5)}
+.mp-pr.me{outline:2px solid rgba(255,210,63,.6)}
+.mp-pr .md{font-size:24px;text-align:center;font-weight:900}.mp-pr .nm{font-weight:900}.mp-pr .tr{font-size:12px;color:#cfd6e3}
+.mp-pr .pnl{font-size:18px;font-weight:900;text-align:right}.mp-pr .usd{text-align:right;font-weight:700}
+.up{color:#3dffa2}.dn{color:#ff6b7a}
+#mpStrip{position:absolute;left:0;right:0;top:0;height:28px;z-index:4;overflow:hidden;background:rgba(6,8,12,.86);border-bottom:1px solid rgba(255,255,255,.18);pointer-events:none}
+#mpStrip[hidden]{display:none}
+#mpStrip .mp-run{display:flex;width:max-content;height:100%;align-items:center;animation:mpScroll 22s linear infinite;font:700 13px "Segoe UI",Roboto,Arial,sans-serif;white-space:nowrap}
+#mpStrip .mp-seg{display:flex;align-items:center}
+#mpStrip .mp-it{display:inline-flex;gap:6px;align-items:center;padding:0 6px}
+#mpStrip .mp-it b{display:inline-block;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:5px;background:#ffcc33;color:#000;font-weight:900}
+#mpStrip .mp-it.me{color:#ffd866}
+#mpStrip .mp-it i{font-style:normal;color:#7f889a}#mpStrip .mp-it i.up{color:#3dffa2}#mpStrip .mp-it i.dn{color:#ff6b7a}
+#mpStrip .mp-it em{font-style:normal;font-size:11px;font-weight:900}
+#mpStrip .mp-sep{opacity:.3;padding:0 12px}
+@keyframes mpScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+body.mp-in #tl{top:40px!important}
+#mpCount{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:rgba(0,0,0,.25)}
+#mpCount[hidden]{display:none}
+#mpCount b{font:900 italic 150px/1 "Segoe UI",Roboto,Arial,sans-serif;color:#ffcc33;text-shadow:0 8px 40px rgba(0,0,0,.8)}#mpCount b.go{color:#3dffa2}
+#mpCount small{margin-top:12px;font:800 18px "Segoe UI",Roboto,Arial,sans-serif;background:rgba(10,12,18,.85);padding:6px 14px;border-radius:10px}
+body.mp-in #ticket #mMinus,body.mp-in #ticket #mPlus{display:none}body.mp-in #ticket #tkMargin{pointer-events:none;opacity:.6}
 </style></head>
 <body>
 <canvas id="game"></canvas>
@@ -3015,7 +3071,9 @@ const RACE_PACE = 40, WARMUP = 12, racePace = () => RT.trade ? RACE_PACE : WARMU
 const LANES = [-6, -2, 2, 6], LAT_MAX = W - 2.4, OFF_MAX = WALL - 2.2, CAR_LEN = 5.2, CAR_WID = 2.4;
 // rivals run at the 'market pace' (40 m/s with a trade open, 12 m/s warm-up without) with small skill differences; the player gains when price moves their way
 const rivals = ais.map((a, k) => Object.assign(a, {dist: START + [14, 30, 46, -12, -28][k], lat: LANES[[3, 0, 2, 1, 3][k]], lane: LANES[[3, 0, 2, 1, 3][k]], skill: [0.8, -0.4, 0.3, -0.9, 0.5][k], phase: k * 1.7, speed: 52, laneCd: 0, heat: 0, prevSpeed: 52}));
-const carsAll = () => [player, ...rivals];
+const carsAll = () => [player, ...rivals.filter(a => !a.off)];
+// multiplayer (RT.mp from the multiplayer module): rivals become the other players, placed by their P&L rank; unused cars leave the track
+const mpOn = () => RT.mp && RT.mp.on ? RT.mp : null;
 const blockedAhead = (c, lat, range) => { let best = null; for (const o of carsAll()) { if (o === c) continue; const g = o.dist - c.dist; if (g > 0 && g < range && Math.abs(o.lat - lat) < CAR_WID + 0.6 && (!best || g < best.g)) best = {o, g}; } return best; };
 const laneFree = (c, lat) => carsAll().every(o => o === c || Math.abs(o.lat - lat) > CAR_WID + 0.6 || Math.abs(o.dist - c.dist) > CAR_LEN * 2.2);
 // MANUAL traffic: a long run of price in your favour (green on a long) leaves the field behind you;
@@ -3033,14 +3091,22 @@ function moveRivals(dt, now) {
   if (price !== null && ticks.length > 1) { const d0 = RT.trade ? RT.trade.dir : 1, raw = Math.max(-1, Math.min(1, d0 * (price - priceAgo(60000)) / price * 1e4 / 12)); trendV += (raw - trendV) * Math.min(1, dt * 0.4); }
   // the field stays around you; only a wick/boost turbo lets you break away; price against you (MANUAL) makes them swarm
   trafficMode = price === null ? 'race' : turbo > 10 ? 'turbo' : manualMode && trendV < -0.3 ? 'swarm' : 'race';
+  const mp = mpOn();
   for (const [k, a] of rivals.entries()) {
+    let mpWant = null;
+    if (mp) { const o = mp.others[k]; a.off = !o; a.mesh.visible = !!o; if (!o) { if (a.tag) a.tag.s.visible = false; continue; }
+      mpWant = o.crashed ? -70 : (mp.me.rank - o.rank) * 12 + Math.max(-30, Math.min(30, (o.roe - mp.me.roe) * 3));
+      a.tag = a.tag || makeTag({w: 420, size: 0.15}); if ((a.tagT = (a.tagT || 0) - dt) <= 0) { a.tagT = 0.4; const c = '#' + a.team.color.toString(16).padStart(6, '0');
+        a.tag.set('P' + o.rank + ' ' + o.name + ' ' + (o.roe >= 0 ? '+' : '') + o.roe.toFixed(1) + '%', c, o.roe >= 0 ? '#3dffa2' : '#ff6b7a'); }
+      a.tag.place(a.dist, a.lat, 2.3); }
+    else if (a.off || a.tag) { if (a.tag) a.tag.s.visible = false; if (a.off) { a.off = false; a.mesh.visible = true; a.dist = player.dist + [14, 30, 46, -12, -28][k]; } }
     const g = a.dist - player.dist;
     // race mode: each rival's place keeps changing. A car ahead may fade (you pass it), a car behind may charge past you
     if (a.slot == null) { a.slot = a.want = [14, -9, 26, -20, 4][k]; a.slotT = 3 + Math.random() * 6; }
     if ((a.slotT -= dt) <= 0) { const r = Math.random(); a.slotT = 6 + Math.random() * 8;
       a.slot = g > 3 && r < 0.4 ? -(8 + Math.random() * 18) : g < -3 && r < 0.4 ? 8 + Math.random() * 22 : -26 + Math.random() * 56; }
     a.want += (a.slot - a.want) * Math.min(1, dt * 0.35);
-    const want = trafficMode === 'turbo' ? -(18 + 12 * k) : trafficMode === 'swarm' ? [12, -7, 22, -15, 5][k] : a.want;
+    const want = mpWant !== null ? mpWant : trafficMode === 'turbo' ? -(18 + 12 * k) : trafficMode === 'swarm' ? [12, -7, 22, -15, 5][k] : a.want;
     let v = player.speed + Math.max(-14, Math.min(14, (want - g) * 0.45));
     a.laneCd -= dt; a.brakeT = Math.max(0, (a.brakeT || 0) - dt); a.bumpCd = Math.max(0, (a.bumpCd || 0) - dt);
     if (trafficMode === 'turbo') {
@@ -3067,7 +3133,7 @@ function moveRivals(dt, now) {
       A.lat = Math.max(-lim(A), Math.min(lim(A), A.lat - sg * push)); B.lat = Math.max(-lim(B), Math.min(lim(B), B.lat + sg * push)); if (fresh) { A.speed *= 0.92; B.speed *= 0.92; } }
     if (fresh) { if (hasP) { bump = 0.6; shake = Math.max(shake, 0.45); thud(); } else { A.bumpCd = B.bumpCd = 0.8; } }
   }
-  for (const a of rivals) { putCar(a); a.mesh.userData.fronts.forEach(f => f.rotation.y = -(a.steerV || 0) * 0.45); }
+  for (const a of rivals) { if (a.off) continue; putCar(a); a.mesh.userData.fronts.forEach(f => f.rotation.y = -(a.steerV || 0) * 0.45); }
 }
 let bump = 0;
 const putCar = (c, h0) => {
@@ -3086,7 +3152,7 @@ function drawMap2(gd, sd) {
   const dot = (d, lat, col, r) => { const q = at(d, lat); mg.beginPath(); mg.arc(MX(q.x), MZ(q.z), r, 0, 7); mg.fillStyle = col; mg.fill(); mg.lineWidth = 2; mg.strokeStyle = '#000'; mg.stroke(); };
   if (gd != null) { const q = at(gd, 0); mg.fillStyle = '#3dffa2'; mg.fillRect(MX(q.x) - 4, MZ(q.z) - 4, 8, 8); }
   if (sd != null) { const q = at(sd, 0); mg.fillStyle = '#ff2238'; mg.fillRect(MX(q.x) - 4, MZ(q.z) - 4, 8, 8); }
-  for (const a of rivals) dot(a.dist, a.lat, '#' + a.team.color.toString(16).padStart(6, '0'), 4);
+  for (const a of rivals) if (!a.off) dot(a.dist, a.lat, '#' + a.team.color.toString(16).padStart(6, '0'), 4);
   dot(player.dist, player.lat, '#ffd23f', 6);
 }
 
@@ -3100,7 +3166,7 @@ addEventListener('symbol-change', e => {
   for (const f of wallFlags) f.g.visible = false;
   toast('🏁 New race · ' + BASE + '/USDT', '#ffcc33', 2);
 });
-window.__race = {rivals, segColor, priceTag, ladder, gantry, slLine, tradeTags, player, RT, get price() { return price; }, get traffic() { return trafficMode + ' ' + trendV.toFixed(2); }, birdsNow() { birdT = 0; birdLife = 0; }, setTrend(v) { trendV = v; }};
+window.__race = {toast, bigSign, rivals, segColor, priceTag, ladder, gantry, slLine, tradeTags, player, RT, get price() { return price; }, get traffic() { return trafficMode + ' ' + trendV.toFixed(2); }, birdsNow() { birdT = 0; birdLife = 0; }, setTrend(v) { trendV = v; }};
 // ---- on-screen controls: steer, boost, camera (mouse, touch, keys) ----
 const ctl = document.createElement('div'); ctl.id = 'raceCtl'; slot.appendChild(ctl);
 ctl.innerHTML = '<div id="rJoy" aria-label="Joystick: push forward for faster, pull back to brake, tilt to steer"><div class="knob"></div></div>' +
@@ -3255,7 +3321,7 @@ function raceFrame(now) {
   // candle colour on the edge under the car
   if (candle) paintSeg(Math.floor(pq.i / CW) % NC, candle.close >= candle.open);
   // price tag beside the car
-  if (price !== null && (tagT -= dt) <= 0) { tagT = 0.2; priceTag.set('P' + (1 + rivals.filter(a => a.dist > player.dist).length) + ' ▶ ' + fmtP(price), '#ffcc33', '#ffcc33', 'rgba(30,24,4,.92)'); }
+  if (price !== null && (tagT -= dt) <= 0) { tagT = 0.2; priceTag.set('P' + (mpOn() ? RT.mp.me.rank : 1 + rivals.filter(a => !a.off && a.dist > player.dist).length) + ' ▶ ' + fmtP(price), '#ffcc33', '#ffcc33', 'rgba(30,24,4,.92)'); }
   if (price !== null) priceTag.place(player.dist - 2.6, player.lat, 1.55); // live price rides on the back of the car
   // trade: TP gantry ahead, SL crash line behind, price ladder in between
   let gd = null, sd = null;
@@ -3274,18 +3340,18 @@ function raceFrame(now) {
   for (const t of tradeTags) if (t.d - player.dist < -15) t.s.visible = false;
   wallCd -= dt; for (const f of wallFlags) if (f.d - player.dist < -15) f.g.visible = false;
   // HUD
-  const order = [player, ...rivals].sort((a, b) => b.dist - a.dist);
-  { const pNow = order.indexOf(player) + 1; posT -= dt; // overtake call-outs (held 1.5 s so side-by-side flicker doesn't spam)
+  const order = carsAll().sort((a, b) => b.dist - a.dist), mpS = mpOn();
+  { const pNow = mpS ? mpS.me.rank : order.indexOf(player) + 1; posT -= dt; // overtake call-outs (held 1.5 s so side-by-side flicker doesn't spam)
     if (pNow !== lastPos && posT <= 0) { if (lastPos && !signEl.classList.contains('show')) toast(pNow < lastPos ? '▲ P' + pNow + ' · overtake!' : '▼ P' + pNow + ' · passed', pNow < lastPos ? '#3dffa2' : '#ff8a96', 1); lastPos = pNow; posT = 1.5; } }
-  $('pos').innerHTML = 'P' + (order.indexOf(player) + 1) + '<small>/6</small>';
+  $('pos').innerHTML = mpS ? 'P' + mpS.me.rank + '<small>/' + mpS.n + '</small>' : 'P' + (order.indexOf(player) + 1) + '<small>/6</small>';
   // 10-minute laps; total race time carries over from lap to lap (and across reloads)
   const lapEl = performance.now() - lap.start;
   if (lapEl >= LAP_MS) { lap.total += LAP_MS; lap.start += LAP_MS;
-    if (lap.n >= LAPS_PER_RACE) { lap.n = 1; lap.race++; regroup(); toast('🏁 RACE ' + lap.race + ' · total ' + fmtT(lap.total), '#ffcc33', 3); } // after 10 laps the race restarts, time keeps counting
-    else { lap.n++; toast('LAP ' + lap.n + '/' + LAPS_PER_RACE, '#ffcc33', 1.4); }
+    if (lap.n >= LAPS_PER_RACE) { lap.n = 1; lap.race++; if (!mpOn()) regroup(); if (!mpOn()) toast('🏁 RACE ' + lap.race + ' · total ' + fmtT(lap.total), '#ffcc33', 3); } // after 10 laps the race restarts, time keeps counting
+    else { lap.n++; if (!mpOn()) toast('LAP ' + lap.n + '/' + LAPS_PER_RACE, '#ffcc33', 1.4); }
     saveLap(); }
   if ((lapSaveT -= dt) <= 0) { lapSaveT = 5; saveLap(); }
-  $('lap').innerHTML = 'LAP ' + lap.n + '/' + LAPS_PER_RACE + ' · ' + fmtT(LAP_MS - (performance.now() - lap.start)) + '<br><span style="opacity:.7">RACE ' + lap.race + ' · TOTAL ' + fmtT(lap.total + performance.now() - lap.start) + '</span>';
+  if (mpS) $('lap').innerHTML = mpS.clock || ''; else $('lap').innerHTML = 'LAP ' + lap.n + '/' + LAPS_PER_RACE + ' · ' + fmtT(LAP_MS - (performance.now() - lap.start)) + '<br><span style="opacity:.7">RACE ' + lap.race + ' · TOTAL ' + fmtT(lap.total + performance.now() - lap.start) + '</span>';
   // stop-loss danger: track view turns gradually red as price closes in on the SL
   let danger = 0;
   if (tr && price !== null) { const SLp = +tr.sl > 0 ? +tr.sl : tr.entry * (1 - dir * SL_PCT), pS = (price - SLp) / (tr.entry - SLp); danger = Math.max(0, Math.min(1, (0.85 - pS) / 0.85)); }
@@ -3354,7 +3420,7 @@ addEventListener('resize', () => {
   let tkSide = 'long', tk = null;
   const tkEl = $('ticket');
   function openTicket(side) {
-    if (pos) return;
+    if (pos || (RT.mpBlock && RT.mpBlock(side))) return;   // multiplayer: one trade per game, set in the lobby
     tkSide = side; tk = JSON.parse(JSON.stringify(tpl));
     $('tkLimit').value = last !== null ? fmt(last).replace(/,/g, '') : '';
     tkEl.classList.add('on'); tkRender();
@@ -3397,7 +3463,7 @@ addEventListener('resize', () => {
     const liqPct = 100 / lev, slMax = Math.max(0, ...tk.sls.map(l => l.pct));
     if (!err && slMax >= liqPct) err = `SL ${slMax}% is past liquidation (~${liqPct.toFixed(2)}% at ${lev}x)`;
     $('tkErr').textContent = err; $('tkGo').disabled = !!err;
-    $('tkGo').className = 'go ' + tkSide; $('tkGo').textContent = `Place ${otype.toUpperCase()} ${tkSide.toUpperCase()}`;
+    $('tkGo').className = 'go ' + tkSide; $('tkGo').textContent = RT.mpHold ? `Save ${otype.toUpperCase()} ${tkSide.toUpperCase()} for the race` : `Place ${otype.toUpperCase()} ${tkSide.toUpperCase()}`;
   }
   tkEl.addEventListener('input', e => {
     const t = e.target, r = t.closest('.lv');
@@ -3420,6 +3486,8 @@ addEventListener('resize', () => {
   function place() {
     const dir = tkSide === 'long' ? 1 : -1;
     tpl = JSON.parse(JSON.stringify(tk)); store.set('tpl', tpl);
+    if (RT.mpHold) { closeTicket(); RT.mpHold({ side: tkSide, type: otype, limit: otype === 'limit' ? +$('tkLimit').value : null, margin, lev,
+      tps: tk.tps.filter(l => l.pct > 0 && l.frac > 0), sls: tk.sls.filter(l => l.pct > 0 && l.frac > 0) }); return; }   // multiplayer lobby: save the trade, enter at the start
     pos = { side: tkSide, dir, type: otype, status: 'pending', limit: otype === 'limit' ? +$('tkLimit').value : null, margin, lev, realized: 0,
             tps: tk.tps.filter(l => l.pct > 0 && l.frac > 0), sls: tk.sls.filter(l => l.pct > 0 && l.frac > 0) };
     closeTicket();
@@ -3497,6 +3565,21 @@ addEventListener('resize', () => {
     if (p.qty <= p.qty0 * 1e-9) finish(lastKind || 'trade-close', px);
     else if (lastKind) sync();
   }
+  // multiplayer: enter a trade set in the lobby at the shared start price
+  RT.tb = {
+    open: openTicket, close: () => manualClose(), setMargin(v) { margin = v; paint(); }, get pos() { return pos; }, get last() { return last; },
+    start(spec, px) {
+      if (pos) { if (pos.status === 'open') { closeQty(pos.qty, last); finish('trade-close', last); } else { pos = null; sync(); } }
+      closeTicket(); margin = spec.margin; lev = spec.lev; $('iLev').value = lev; tkSide = spec.side; otype = spec.type;
+      const dir = spec.side === 'long' ? 1 : -1;
+      pos = { side: spec.side, dir, type: spec.type, status: 'pending', limit: spec.type === 'limit' ? +spec.limit : null, margin, lev, realized: 0,
+              tps: spec.tps.map(l => ({ ...l })), sls: spec.sls.map(l => ({ ...l })) };
+      fire('trade-open', { side: pos.side, type: pos.type, limit: pos.limit });
+      if (pos.type === 'market') fill(px);
+      else if (dir * (px - pos.limit) <= 0) fill(pos.limit);
+      else { pos.above = px > pos.limit; levels(); paint(); }
+    }
+  };
   function manualClose() {
     if (!pos) return;
     if (pos.status === 'pending') { pos = null; flash = { text: 'Order cancelled', color: '#9aa3b5' }; flashT = Date.now(); sync(); fire('trade-close', { cancelled: true }); return; }
@@ -3536,6 +3619,348 @@ addEventListener('resize', () => {
   $('tog').onclick = e => { if (e.target.tagName === 'B') [...$('tog').children].forEach(b => b.classList.toggle('on', b === e.target)); };
   setInterval(paint, 1000);
   paint();
+})();
+</script><script>// Multiplayer race mode (2 to 4 players) for the Trading Racer frame. Inlined by build_frame.py after the trade bar.
+// One room per invite link (?room=CODE). Lobby: everyone sets their own trade on the order ticket (same $1,000 margin),
+// presses READY, the host presses START. A 5 s countdown, then all trades enter at the same start price.
+// The race order and the scrolling row come from each player's return on margin (ROE %). After 15 minutes every
+// open trade closes at the end price and the podium shows. Every screen simulates every player's trade from the
+// same price feed, so nobody can send in a fake P&L.
+// Sync: Firebase Realtime Database over REST (set DB_URL), or, with DB_URL empty, a local test mode where tabs of
+// the same browser share a room and the host can add bot players.
+(() => {
+  const DB_URL = '';            // e.g. 'https://trading-racer-default-rtdb.firebaseio.com' (empty = local test mode)
+  const GAME_MS = 15 * 60 * 1000, COUNTDOWN_MS = 5000, MAX_PLAYERS = 4, MARGIN = 1000, STALE_MS = 25000, BEAT_MS = 5000;
+  const RT = window.RT = window.RT || {};
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = { get(k, d) { try { const v = localStorage.getItem('mp.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                  set(k, v) { try { localStorage.setItem('mp.' + k, JSON.stringify(v)); } catch (e) {} } };
+  const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+  const pid = sessionStorage.getItem('mp.pid') || (sessionStorage.setItem('mp.pid', 'p' + rid(8)), sessionStorage.getItem('mp.pid'));   // one player per tab
+  let myName = store.get('name', '') || 'Racer' + Math.floor(100 + Math.random() * 900);
+  const usd = v => (v >= 0 ? '+$' : '−$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pctTxt = v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+  const fmtT = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  const fmtP = p => p == null ? '–' : p.toLocaleString('en-US', { maximumFractionDigits: p >= 1000 ? 1 : p >= 1 ? 4 : 6 });
+
+  // ---------- tree helpers ----------
+  const setPath = (o, path, v) => { const ks = path.split('/').filter(Boolean); if (!ks.length) return v;
+    let c = o; for (let i = 0; i < ks.length - 1; i++) { if (typeof c[ks[i]] !== 'object' || c[ks[i]] === null) c[ks[i]] = {}; c = c[ks[i]]; }
+    const k = ks[ks.length - 1]; if (v === null || v === undefined) delete c[k]; else c[k] = v; return o; };
+
+  // ---------- sync backends ----------
+  function localNet(code) {   // test mode: tabs of this browser share the room through localStorage + BroadcastChannel
+    const key = 'mp.room.' + code, bc = new BroadcastChannel('mp.' + code); let cb = null;
+    const read = () => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } };
+    bc.onmessage = () => cb && cb(read());
+    return { local: true, now: () => Date.now(), ready: Promise.resolve(),
+      on(f) { cb = f; setTimeout(() => f(read()), 0); },
+      update(obj) { let r = read() || {}; for (const k in obj) r = setPath(r, k, obj[k]); localStorage.setItem(key, JSON.stringify(r)); bc.postMessage(1); cb && cb(read()); },
+      close() { cb = null; bc.close(); } };
+  }
+  function firebaseNet(code) {   // Firebase Realtime Database REST: EventSource stream to read, PATCH to write
+    const base = DB_URL.replace(/\/+$/, '') + '/rooms/' + code; let tree = null, cb = null, off = 0, es = null, got = false;
+    const emit = () => cb && cb(tree && Object.keys(tree).length ? tree : null);
+    const ready = (async () => { try { const t0 = Date.now(), r = await fetch(base + '/clk/' + pid + '.json', { method: 'PUT', body: '{".sv":"timestamp"}' }), ts = await r.json(); off = ts - (t0 + Date.now()) / 2; } catch (e) {} })();
+    const onEv = e => { const d = JSON.parse(e.data); got = true;
+      if (e.type === 'put') { if (d.path === '/') tree = d.data || {}; else tree = setPath(tree || {}, d.path, d.data); }
+      else for (const k in (d.data || {})) tree = setPath(tree || {}, d.path.replace(/\/$/, '') + '/' + k, d.data[k]);
+      emit(); };
+    return { local: false, now: () => Date.now() + off, ready,
+      on(f) { cb = f; es = new EventSource(base + '.json'); es.addEventListener('put', onEv); es.addEventListener('patch', onEv);
+        es.onerror = () => { if (!got) status('Can\u2019t reach the game server. Check the connection.', true); }; },
+      update(obj) { for (const k in obj) tree = setPath(tree || {}, k, obj[k]); emit();
+        fetch(base + '.json', { method: 'PATCH', body: JSON.stringify(obj) }).catch(() => status('Couldn\u2019t save. Retrying…', true)); },
+      close() { cb = null; es && es.close(); } };
+  }
+
+  // ---------- trade simulation (same rules as the trade bar) ----------
+  function mkSim(spec) { return { dir: spec.side === 'long' ? 1 : -1, spec, status: 'pending', realized: 0, entry: null, qty0: 0, qty: 0, liq: null, tps: [], sls: [], hits: new Set(), res: null, above: null, editKey: '' }; }
+  const lkey = (k, px) => k + ':' + (+px).toPrecision(9);
+  function simFill(s, px) { s.status = 'open'; s.entry = px; s.qty0 = s.qty = MARGIN * s.spec.lev / px; s.liq = px * (1 - s.dir / s.spec.lev);
+    s.tps = s.spec.tps.map(l => ({ price: px * (1 + s.dir * l.pct / 100), frac: l.frac })); s.sls = s.spec.sls.map(l => ({ price: px * (1 - s.dir * l.pct / 100), frac: l.frac })); }
+  function simClose(s, q, px) { q = Math.min(q, s.qty); s.realized += s.dir * (px - s.entry) * q; s.qty -= q; }
+  function simTick(s, px) {
+    if (s.res || px == null) return null;
+    if (s.status === 'pending') { if (s.above === null) s.above = px > s.spec.limit; if (s.above ? px <= s.spec.limit : px >= s.spec.limit) simFill(s, s.spec.limit); return null; }
+    if (s.dir * (px - s.liq) <= 0) { simClose(s, s.qty, s.liq); s.res = 'liq'; return 'liq'; }
+    let last = null;
+    for (const [k, L] of [['sl', s.sls], ['tp', s.tps]]) for (const l of L) { const key = lkey(k, l.price);
+      if (s.hits.has(key) || s.qty <= 1e-12) continue;
+      if (k === 'sl' ? s.dir * (px - l.price) <= 0 : s.dir * (px - l.price) >= 0) { s.hits.add(key); simClose(s, s.qty0 * l.frac / 100, l.price); last = k; } }
+    if (s.qty <= s.qty0 * 1e-9) { s.res = last; return last; }
+    return null;
+  }
+  function simEdits(s, p) {   // the owner moved or removed TP/SL lines, or closed the trade by hand
+    if (p.levels && s.status === 'open') { const k = JSON.stringify(p.levels); if (k !== s.editKey) { s.editKey = k; s.tps = (p.levels.tps || []).map(l => ({ ...l })); s.sls = (p.levels.sls || []).map(l => ({ ...l })); } }
+    if (p.closed && !s.res) { if (s.status === 'open') simClose(s, s.qty, +p.closed.price || s.entry); s.res = s.status === 'open' ? 'closed' : 'cancelled'; }
+  }
+  const simPnl = (s, px) => s.status !== 'open' ? s.realized : s.realized + (s.res ? 0 : s.dir * ((px ?? s.entry) - s.entry) * s.qty);
+
+  // ---------- state ----------
+  let code = null, net = null, room = null, sims = {}, simRound = null, px = null, entered = null, ended = null, beatT = null, panelOpen = false, prevState = null, lastRanks = {};
+  const players = () => { const P = (room && room.players) || {}, now = net ? net.now() : Date.now();
+    return Object.entries(P).map(([id, p]) => ({ id, ...p })).filter(p => p.name && (p.bot || now - (p.seen || 0) < STALE_MS || (room.state !== 'lobby' && p.trade)))
+      .sort((a, b) => (a.joined || 0) - (b.joined || 0) || (a.id < b.id ? -1 : 1)).slice(0, MAX_PLAYERS); };
+  const hostId = () => { const now = net ? net.now() : Date.now(), h = players().find(p => !p.bot && now - (p.seen || 0) < STALE_MS); return h ? h.id : null; };   // host = longest-seated player still online
+  const amHost = () => hostId() === pid;
+  const me = () => room && room.players && room.players[pid];
+  const write = obj => net && net.update(obj);
+
+  // ---------- UI ----------
+  const slot = $('slot-race');
+  const panel = document.createElement('div'); panel.id = 'mpPanel'; panel.hidden = true; slot.appendChild(panel);
+  const strip = document.createElement('div'); strip.id = 'mpStrip'; strip.hidden = true; strip.innerHTML = '<div class="mp-run"></div>'; slot.appendChild(strip);
+  const count = document.createElement('div'); count.id = 'mpCount'; count.hidden = true; slot.appendChild(count);
+  const btn = document.createElement('button'); btn.id = 'bMp'; btn.className = 'gbtn'; btn.textContent = '👥 MULTIPLAYER'; btn.title = 'Race 2 to 4 players';
+  const hdr = $('bGame'); hdr ? hdr.before(btn) : document.querySelector('#blk-race header').appendChild(btn);
+  btn.onclick = () => { panelOpen = !panelOpen || !!code; render(); };
+  let statusTxt = '', statusErr = false;
+  function status(t, err) { statusTxt = t; statusErr = !!err; render(); }
+  const toast = (t, c, s) => window.__race && window.__race.toast && window.__race.toast(t, c, s);
+  const carColor = k => { const r = window.__race && window.__race.rivals[k]; return r ? '#' + r.team.color.toString(16).padStart(6, '0') : '#9aa3b5'; };
+  const tradeTxt = t => !t ? '<i>setting up a trade…</i>' : `<b class="${t.side}">${t.side.toUpperCase()}</b> ${t.lev}x · ${t.type === 'limit' ? 'LIMIT ' + fmtP(t.limit) : 'MARKET'} · TP ${t.tps.map(l => l.pct + '%').join(' / ') || '–'} · SL ${t.sls.map(l => l.pct + '%').join(' / ') || '–'}`;
+  const inviteUrl = () => location.origin + location.pathname + '?room=' + code;
+
+  let panelHtml = '';
+  const setPanel = h => { if (h !== panelHtml) { panelHtml = h; panel.innerHTML = h; } };   // only redraw when something changed (keeps typing and clicks intact)
+  function render() {
+    const st = room ? room.state : null;
+    btn.classList.toggle('on', !!code); btn.textContent = code ? '👥 ROOM ' + code : '👥 MULTIPLAYER';
+    document.body.classList.toggle('mp-in', !!code);
+    if (!code) { panel.hidden = !panelOpen; if (panelOpen) renderStart(); return; }
+    panel.hidden = !(st === 'lobby' || st === 'done' || !room || panelOpen);
+    if (!room) { setPanel(`<div class="mp-card"><h2>Room ${esc(code)}</h2><p class="mp-note">Connecting…</p>${statusTxt ? `<p class="mp-note ${statusErr ? 'err' : ''}">${esc(statusTxt)}</p>` : ''}<div class="mp-row"><button data-a="leave">Back</button></div></div>`); return; }
+    if (st === 'done') return renderResults();
+    if (st === 'lobby') return renderLobby();
+    if (panelOpen) renderLive();
+  }
+  function renderStart() {
+    setPanel(`<div class="mp-card"><button class="mp-x" data-a="hide" title="Close">×</button><h2>Multiplayer race</h2>
+      <p class="mp-note">2 to 4 players. Everyone sets a trade, starts together, and races for 15 minutes. Best return on margin wins.</p>
+      <label class="mp-f">Your name <input id="mpName" maxlength="14" value="${esc(myName)}"></label>
+      <div class="mp-row"><button class="go" data-a="create">Create race</button><span class="mp-or">or</span>
+        <input id="mpCode" maxlength="6" placeholder="CODE" style="width:80px;text-transform:uppercase"><button data-a="join">Join</button></div>
+      ${modeNote()}${statusTxt ? `<p class="mp-note ${statusErr ? 'err' : ''}">${esc(statusTxt)}</p>` : ''}</div>`);
+  }
+  const modeNote = () => DB_URL ? '' : '<p class="mp-note test">Test mode: no game server yet. Open the invite link in another tab of this browser, or add bots, to try it.</p>';
+  function renderLobby() {
+    const P = players(), mine = me() || {}, all = P.length >= 2 && P.every(p => p.ready && p.trade), host = amHost();
+    setPanel(`<div class="mp-card wide"><button class="mp-x" data-a="hide" title="Hide (keeps your seat)">–</button>
+      <h2>Room ${esc(code)} · ${esc(room.base || 'BTC')}/USDT${room.round > 1 ? ' · round ' + room.round : ''}</h2>
+      <div class="mp-row"><input class="mp-link" readonly value="${esc(inviteUrl())}"><button data-a="copy">Copy invite link</button></div>
+      <div class="mp-list">${P.map((p, i) => `<div class="mp-p${p.id === pid ? ' me' : ''}"><span class="dot" style="background:${p.id === pid ? '#ffd23f' : carColor(i - (P.findIndex(q => q.id === pid) < i ? 1 : 0))}"></span>
+        <span class="nm">${esc(p.name)}${p.id === hostId() ? ' 👑' : ''}${p.bot ? ' 🤖' : ''}${p.id === pid ? ' (you)' : ''}</span>
+        <span class="tr">${tradeTxt(p.trade)}</span><span class="rd ${p.ready ? 'on' : ''}">${p.ready ? 'READY' : 'not ready'}</span>
+        ${host && p.bot ? `<button class="mp-sm" data-a="kick" data-id="${p.id}" title="Remove bot">×</button>` : ''}</div>`).join('')}
+        ${Array.from({ length: MAX_PLAYERS - P.length }, () => '<div class="mp-p empty"><span class="dot"></span><span class="nm">open seat · send the invite link</span></div>').join('')}</div>
+      <div class="mp-row"><span class="mp-lbl">Your trade ($${MARGIN.toLocaleString()} margin, same for everyone):</span>
+        <button class="long" data-a="long">▲ LONG</button><button class="short" data-a="short">▼ SHORT</button>
+        <button class="${mine.ready ? 'on' : ''}" data-a="ready" ${mine.trade ? '' : 'disabled'}>${mine.ready ? '✓ READY' : 'READY'}</button></div>
+      <div class="mp-row">${host ? `<button class="go" data-a="start" ${all ? '' : 'disabled'}>START RACE</button>${P.length < MAX_PLAYERS ? '<button data-a="bot">+ Add bot</button>' : ''}
+          <span class="mp-note">${all ? 'Everyone is ready.' : P.length < 2 ? 'Waiting for at least 2 players.' : 'Waiting for everyone to press READY.'}</span>`
+        : '<span class="mp-note">The host starts the race when everyone is ready.</span>'}
+        <span style="flex:1"></span><button data-a="leave">Leave room</button></div>
+      <p class="mp-note">Rank = return on margin (ROE %). Game time 15:00, open trades close at the end price. SL hit = crash, TP hit = flag.</p>
+      ${modeNote()}${statusTxt ? `<p class="mp-note ${statusErr ? 'err' : ''}">${esc(statusTxt)}</p>` : ''}</div>`);
+  }
+  function renderLive() {
+    setPanel(`<div class="mp-card"><button class="mp-x" data-a="hide">×</button><h2>Room ${esc(code)} · racing</h2>
+      <div class="mp-row"><input class="mp-link" readonly value="${esc(inviteUrl())}"><button data-a="copy">Copy link</button></div>
+      <p class="mp-note">Players who open the link now join the next round.</p><div class="mp-row"><span style="flex:1"></span><button data-a="leave">Leave room</button></div></div>`);
+  }
+  function renderResults() {
+    const R = ranking(), host = amHost();
+    const medal = ['🥇', '🥈', '🥉', '4'];
+    setPanel(`<div class="mp-card wide"><h2>🏁 Race over · ${esc(room.base || 'BTC')}/USDT</h2>
+      <p class="mp-note">Start ${fmtP(room.startPrice)} → end ${fmtP(room.endPrice)}</p>
+      <div class="mp-podium">${R.map((r, i) => `<div class="mp-pr${r.id === pid ? ' me' : ''}"><span class="md">${medal[i]}</span><span class="nm">${esc(r.name)}${r.bot ? ' 🤖' : ''}</span>
+        <span class="tr">${r.trade ? `<b class="${r.trade.side}">${r.trade.side.toUpperCase()}</b> ${r.trade.lev}x` : ''} · ${resTxt(r.res)}</span>
+        <span class="pnl ${r.roe >= 0 ? 'up' : 'dn'}">${pctTxt(r.roe)}</span><span class="usd ${r.pnl >= 0 ? 'up' : 'dn'}">${usd(r.pnl)}</span></div>`).join('')}</div>
+      <div class="mp-row">${host ? '<button class="go" data-a="rematch">REMATCH</button>' : '<span class="mp-note">Waiting for the host to start a rematch…</span>'}<span style="flex:1"></span><button data-a="leave">Leave room</button></div></div>`);
+  }
+  const resTxt = r => ({ tp: '🏆 took profit', sl: '💥 stop loss', liq: '💥 liquidated', closed: 'closed early', cancelled: 'limit not filled', end: 'closed at the end', open: 'open' }[r] || 'closed at the end');
+
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a;
+    const nm = $('mpName'); if (nm) { myName = (nm.value.trim() || myName).slice(0, 14); store.set('name', myName); }
+    if (a === 'hide') { panelOpen = false; if (!code) render(); else panel.hidden = true; }
+    if (a === 'create') createRoom();
+    if (a === 'join') { const c = ($('mpCode').value || '').trim().toUpperCase(); if (c) joinRoom(c); }
+    if (a === 'copy') { const u = inviteUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => status('Invite link copied. Send it to your friends.'), () => { const i = panel.querySelector('.mp-link'); i.select(); document.execCommand('copy'); status('Invite link copied.'); }); }
+    if (a === 'long' || a === 'short') { if (RT.tb && RT.tb.pos) RT.tb.close(); if (RT.tb) { RT.tb.setMargin(MARGIN); RT.tb.open(a); } }
+    if (a === 'ready') write({ ['players/' + pid + '/ready']: !(me() || {}).ready });
+    if (a === 'start') startRace();
+    if (a === 'bot') addBot();
+    if (a === 'kick') write({ ['players/' + b.dataset.id]: null });
+    if (a === 'rematch') rematch();
+    if (a === 'leave') leaveRoom();
+  });
+  panel.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'mpCode') panel.querySelector('[data-a="join"]').click(); });
+
+  // the order ticket saves the trade for the room instead of placing it (in the lobby), and blocks new trades during a game
+  RT.mpHold = null;
+  RT.mpBlock = () => { if (!code || !room) return false;
+    if (room.state === 'lobby') return false;
+    toast(room.state === 'live' ? 'One trade per game · set it in the lobby' : 'Race over · wait for the rematch', '#ffcc33', 1.6); return true; };
+  const holdFn = spec => { spec.margin = MARGIN; write({ ['players/' + pid + '/trade']: spec, ['players/' + pid + '/ready']: false }); status('Trade saved. Press READY.'); };
+
+  // ---------- room lifecycle ----------
+  const myEntry = () => ({ name: myName, joined: net.now(), seen: net.now(), ready: false });
+  async function connect(c) {
+    if (net) net.close(); code = c; room = null; sims = {}; simRound = null; entered = ended = null; lastRanks = {};
+    net = DB_URL ? firebaseNet(c) : localNet(c);
+    RT.mpHold = holdFn; render();
+    net.on(r => { room = r; onRoom(); });
+    await net.ready;
+    clearInterval(beatT); beatT = setInterval(beat, BEAT_MS);
+  }
+  function beat() { if (!room || !net) return; const now = net.now(), u = { ['players/' + pid + '/seen']: now };
+    if (amHost()) for (const p of players()) if (p.bot) u['players/' + p.id + '/seen'] = now;
+    if (me()) write(u); }
+  function curSym() { const b = $('symBtn'); const t = b ? b.textContent.replace(/[^A-Z0-9/]/g, '').split('/')[0] : 'BTC'; return { base: t || 'BTC', symbol: (t || 'BTC') + 'USDT' }; }
+  async function createRoom() {
+    const c = rid(4); await connect(c); const s = curSym();
+    write({ coin: s.symbol, base: s.base, state: 'lobby', round: 1, created: net.now(), ['players/' + pid]: myEntry() });
+    history.replaceState(null, '', '?room=' + c); status('Room created. Copy the invite link and send it.');
+  }
+  let joinWait = null;
+  async function joinRoom(c) {
+    await connect(c); history.replaceState(null, '', '?room=' + c);
+    clearTimeout(joinWait); joinWait = setTimeout(() => { if (!room) { status('Room ' + c + ' not found. Check the code, or create a new race.', true); } }, DB_URL ? 8000 : 1500);
+  }
+  function leaveRoom() {
+    if (net && me()) write({ ['players/' + pid]: null });
+    if (RT.tb && RT.tb.pos && room && room.state !== 'lobby') RT.tb.close();
+    if (net) net.close(); net = null; code = room = null; RT.mp = null; RT.mpHold = null; clearInterval(beatT); panelOpen = false;
+    strip.hidden = true; count.hidden = true; history.replaceState(null, '', location.pathname); status('');
+  }
+  function addBot() {
+    const names = ['Turbo Tom', 'Wick Wendy', 'Laser Leo', 'Pump Pia', 'Dip Dan', 'Moon Max'], used = players().map(p => p.name);
+    const n = names.find(x => !used.includes(x)) || 'Bot ' + rid(2), side = Math.random() < 0.5 ? 'long' : 'short', lev = [5, 10, 20, 25, 50][Math.random() * 5 | 0];
+    const slMax = Math.min(1.5, 80 / lev), sl = +(slMax * (0.3 + Math.random() * 0.5)).toFixed(2);
+    const spec = { side, type: 'market', limit: null, margin: MARGIN, lev, tps: [{ pct: +(sl * 1.5).toFixed(2), frac: 50 }, { pct: +(sl * 3).toFixed(2), frac: 50 }], sls: [{ pct: sl, frac: 100 }] };
+    write({ ['players/b' + rid(6)]: { name: n, bot: true, joined: net.now(), seen: net.now(), ready: true, trade: spec } });
+  }
+  function startRace() {
+    const P = players(); if (!amHost() || P.length < 2 || !P.every(p => p.ready && p.trade)) return;
+    const t = net.now() + COUNTDOWN_MS, u = { state: 'live', startAt: t, endAt: t + GAME_MS, startPrice: null, endPrice: null, roster: P.map(p => p.id) };
+    write(u);
+  }
+  function rematch() {
+    if (!amHost()) return; const u = { state: 'lobby', round: (room.round || 1) + 1, startAt: null, endAt: null, startPrice: null, endPrice: null, roster: null };
+    for (const p of players()) { u['players/' + p.id + '/ready'] = !!p.bot; u['players/' + p.id + '/levels'] = null; u['players/' + p.id + '/closed'] = null; }
+    write(u);
+  }
+
+  // ---------- coin lock: the room's coin wins; in the lobby the host's coin change moves the room ----------
+  let mpFiring = false;
+  const fireSym = (symbol, base) => { mpFiring = true; try { dispatchEvent(new CustomEvent('symbol-change', { detail: { symbol, base, volume24h: null } })); } finally { mpFiring = false; } };
+  const de = window.dispatchEvent.bind(window);
+  window.dispatchEvent = ev => {
+    if (ev && ev.type === 'symbol-change' && !mpFiring && room && code && ev.detail && ev.detail.symbol !== room.coin) {
+      if (room.state === 'lobby' && amHost()) { write({ coin: ev.detail.symbol, base: ev.detail.base || ev.detail.symbol.replace(/USDT$/, ''), ['players/' + pid + '/ready']: false }); return de(ev); }
+      toast(room.state === 'lobby' ? 'The host picks the coin' : 'Coin is locked during the race', '#ffcc33', 1.6);
+      setTimeout(() => fireSym(room.coin, room.base), 0); return true;
+    }
+    return de(ev);
+  };
+
+  // ---------- react to the shared room ----------
+  function onRoom() {
+    if (!room) { render(); return; }
+    clearTimeout(joinWait);
+    if (!me() && net) {   // first arrival: take a seat if there is one (in the lobby), else watch until the next round
+      const P = players();
+      if (room.state === 'lobby' && P.length < MAX_PLAYERS) { write({ ['players/' + pid]: myEntry() }); return; }
+      if (P.length >= MAX_PLAYERS) status('This room is full (4 players).', true);
+      else status('A race is running. You will join the next round.');
+    }
+    if (room.coin && curSym().symbol !== room.coin) fireSym(room.coin, room.base);
+    const st = room.state;
+    if (st !== prevState) { if (st === 'live') panelOpen = false; prevState = st; }
+    if (st === 'lobby') { if (entered !== null || ended !== null) { entered = ended = null; sims = {}; simRound = null; RT.mp = null; strip.hidden = true; count.hidden = true; } RT.mpHold = holdFn; }
+    else RT.mpHold = null;
+    if (st === 'live' || st === 'done') ensureSims();
+    if (st === 'live' && room.startPrice && entered !== room.round && rosterHas(pid)) {   // GO: enter my trade at the shared start price
+      entered = room.round; const t = (me() || {}).trade;
+      if (t && RT.tb) RT.tb.start(t, +room.startPrice);
+    }
+    if (st === 'done' && ended !== room.round) { ended = room.round; settle(); if (RT.tb && RT.tb.pos) { ending = true; RT.tb.close(); ending = false; } }
+    for (const p of players()) if (sims[p.id]) simEdits(sims[p.id], p);
+    render(); paintStrip();
+  }
+  const rosterHas = id => Array.isArray(room.roster) && room.roster.includes(id);
+  function ensureSims() {
+    if (simRound === room.round && Object.keys(sims).length) return;
+    if (!room.startPrice) return;
+    sims = {}; simRound = room.round;
+    for (const id of room.roster || []) { const p = room.players[id]; if (!p || !p.trade) continue; const s = mkSim(p.trade);
+      if (p.trade.type === 'market') simFill(s, +room.startPrice); else s.above = +room.startPrice > +p.trade.limit;
+      if (s.status === 'pending' && s.dir * (+room.startPrice - s.spec.limit) <= 0) simFill(s, s.spec.limit);   // limit already through: fills at the limit, like the trade bar
+      sims[id] = s; }
+  }
+  function settle() { ensureSims(); const ep = +room.endPrice || px; for (const id in sims) { const s = sims[id]; if (!s.res) { if (s.status === 'open') simClose(s, s.qty, ep); s.res = s.status === 'open' ? 'end' : 'cancelled'; } } }
+
+  // my edits on the chart / bar go to the room so everyone's copy of my trade follows
+  let ending = false, lastLv = '';
+  addEventListener('trade-levels', () => { if (!room || room.state !== 'live' || entered !== room.round) return;
+    const p = RT.tb && RT.tb.pos; if (!p || p.status !== 'open') return;
+    const lv = { tps: p.tps.map(l => ({ price: l.price, frac: l.frac })), sls: p.sls.map(l => ({ price: l.price, frac: l.frac })) }, k = JSON.stringify(lv);
+    if (k !== lastLv) { lastLv = k; write({ ['players/' + pid + '/levels']: lv }); } });
+  addEventListener('trade-close', e => { if (ending || !room || room.state !== 'live' || entered !== room.round) return;
+    const d = e.detail || {}; write({ ['players/' + pid + '/closed']: { price: d.price ?? px, t: net.now() } }); });
+
+  // ---------- ranking + race + scrolling row ----------
+  function ranking() {
+    const P = (room && room.roster || []).map(id => ({ id, ...(room.players[id] || { name: '?' }) }));
+    const R = P.map(p => { const s = sims[p.id]; const pnl = s ? simPnl(s, room.state === 'done' ? +room.endPrice || px : px) : 0;
+      return { id: p.id, name: p.name || '?', bot: p.bot, trade: p.trade, pnl, roe: pnl / MARGIN * 100, res: s ? (s.res || (s.status === 'pending' ? 'pending' : 'open')) : 'open', crashed: s && (s.res === 'sl' || s.res === 'liq'), joined: p.joined || 0 }; });
+    R.sort((a, b) => b.roe - a.roe || a.joined - b.joined); R.forEach((r, i) => r.rank = i + 1); return R;
+  }
+  function paintStrip() {
+    const live = room && (room.state === 'live' || room.state === 'done') && room.startPrice;
+    strip.hidden = !live; if (!live) return;
+    const R = ranking(), items = R.map(r => `<span class="mp-it${r.id === pid ? ' me' : ''}"><b>${r.rank}</b> ${lastRanks[r.id] && lastRanks[r.id] > r.rank ? '<i class="up">▲</i>' : lastRanks[r.id] && lastRanks[r.id] < r.rank ? '<i class="dn">▼</i>' : '<i>•</i>'} ${esc(r.name)}
+      ${r.trade ? `<em class="${r.trade.side}">${r.trade.side.toUpperCase()} ${r.trade.lev}x</em>` : ''} <span class="${r.roe >= 0 ? 'up' : 'dn'}">${pctTxt(r.roe)} ${usd(r.pnl)}</span>${r.crashed ? ' 💥' : r.res === 'tp' ? ' 🏆' : r.res === 'pending' ? ' ⏳' : ''}</span>`).join('<span class="mp-sep">|</span>');
+    const run = strip.firstChild; run.innerHTML = '<span class="mp-seg">' + items + '<span class="mp-sep">|</span></span><span class="mp-seg" aria-hidden="true">' + items + '<span class="mp-sep">|</span></span>';
+    // race cars: the other players take the rival cars, the gap comes from the rank and ROE difference
+    const mine = R.find(r => r.id === pid);
+    if (mine) {
+      const others = (room.roster || []).filter(id => id !== pid).map(id => R.find(r => r.id === id)).filter(Boolean);
+      const left = Math.max(0, (room.endAt || 0) - net.now());
+      RT.mp = { on: true, n: R.length, me: { rank: mine.rank, roe: mine.roe }, others: others.map(o => ({ name: o.name, roe: o.roe, rank: o.rank, crashed: o.crashed })),
+        clock: room.state === 'done' ? 'RACE OVER' : 'GAME ' + fmtT(left) + '<br><span style="opacity:.7">ROOM ' + esc(code) + ' · ' + R.length + ' PLAYERS</span>' };
+    } else RT.mp = null;
+    for (const r of R) { const was = lastRanks.__res && lastRanks.__res[r.id];
+      if (was !== undefined && was !== r.res && r.id !== pid) { if (r.crashed) toast('💥 ' + r.name + ' crashed', '#ff8a96', 1.8); else if (r.res === 'tp') toast('🏆 ' + r.name + ' took profit', '#3dffa2', 1.8); }
+    }
+    lastRanks = Object.fromEntries(R.map(r => [r.id, r.rank])); lastRanks.__res = Object.fromEntries(R.map(r => [r.id, r.res]));
+  }
+
+  // ---------- clock: countdown, start price, end ----------
+  setInterval(() => {
+    if (!room || !net) return; const now = net.now();
+    if (room.state === 'live') {
+      const toGo = (room.startAt || 0) - now;
+      if (toGo > 0) { count.hidden = false; count.innerHTML = '<b>' + Math.ceil(toGo / 1000) + '</b><small>' + (rosterHas(pid) ? 'Get ready · all trades enter together' : 'Watching this round') + '</small>'; }
+      else if (!room.startPrice) { count.hidden = false; count.innerHTML = '<b>GO!</b><small>Entering trades…</small>';
+        if (amHost() && px != null) write({ startPrice: px }); }
+      else if (toGo > -1500) { count.hidden = false; count.innerHTML = '<b class="go">GO!</b>'; }
+      else count.hidden = true;
+      if (room.startPrice && now >= room.endAt && amHost() && px != null) write({ state: 'done', endPrice: px });
+    } else count.hidden = true;
+    paintStrip();
+  }, 250);
+  addEventListener('price-tick', e => { const d = e.detail || {}; if (room && d.symbol && d.symbol !== room.coin) return; px = d.close;
+    if (room && room.state === 'live' && room.startPrice) for (const id in sims) simTick(sims[id], px); });
+
+  // RT.mpBlock also keeps the trade bar buttons from opening a second trade; leaving the page frees the seat
+  addEventListener('pagehide', () => { if (net && me() && room && room.state === 'lobby') write({ ['players/' + pid]: null }); });
+  const q = new URLSearchParams(location.search).get('room');
+  if (q) { panelOpen = true; joinRoom(q.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)); }
+  window.__mp = { get room() { return room; }, get sims() { return sims; }, ranking: () => room ? ranking() : [], pid };
 })();
 </script>
 <script>
