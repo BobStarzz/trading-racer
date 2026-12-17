@@ -366,7 +366,7 @@ body.lay-phone{zoom:1!important;height:100dvh}
 html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* big always-visible way back to the phone layout while in desktop view on a small screen */
 #bPhoneFab{display:none}
-body.small-screen:not(.lay-phone) #bPhoneFab{display:flex;position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;align-items:center;gap:8px;
+body.small-screen:not(.lay-phone) #bPhoneFab{display:flex;position:fixed;right:16px;left:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 70px);z-index:9999;align-items:center;gap:8px;
   font:800 18px/1 "Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.5px;color:#fff;background:#3a7bff;border:2px solid #9dbcff;border-radius:30px;padding:16px 28px;box-shadow:0 8px 28px rgba(0,0,0,.6);cursor:pointer;touch-action:manipulation;zoom:1}
 </style></head>
 <body>
